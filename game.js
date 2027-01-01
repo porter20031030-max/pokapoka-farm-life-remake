@@ -71,14 +71,8 @@ function path(w, d, x, z) {
 }
 path(1.7, 30, 0, 2); path(34, 1.7, 0, 3.2); path(34, 1.7, 0, -9.8);
 path(1.7, 21, -9.5, 1); path(1.7, 21, 9.5, 1);
-// 家
+// 家（Claude制作 house.glb）
 const house = new THREE.Group(); house.position.set(0, 0, -14); island.add(house);
-house.add(box(6.4, 3.4, 5, 0xf7efe0, 0, 1.7, 0));
-const roof = new THREE.Mesh(new THREE.ConeGeometry(5.2, 2.6, 4), mat(0xd95f43, { flatShading: true }));
-roof.position.y = 4.7; roof.rotation.y = Math.PI / 4; roof.scale.z = .78; roof.castShadow = true; house.add(roof);
-house.add(box(1.1, 2.1, .16, 0xb85c38, 0, 1.05, 2.55));
-for (const s of [-1, 1]) house.add(box(1, 1, .12, 0xffd98a, s * 2, 1.9, 2.55));
-house.add(box(.7, 1.8, .7, 0x8a8a92, 2.1, 4.6, -.6));
 label('自宅', 0, 7.2, -14);
 // 温室
 const gh = new THREE.Group(); gh.position.set(16, 0, -13.8); island.add(gh);
@@ -208,6 +202,17 @@ async function loadPacked(url) {
   const stream = new Blob([gz]).stream().pipeThrough(new DecompressionStream('gzip'));
   return new GLTFLoader().parseAsync(await new Response(stream).arrayBuffer(), '');
 }
+loadPacked('./assets/house.glb.gz.b64').then(gltf => {
+  const m = gltf.scene;
+  m.updateMatrixWorld(true);
+  const b = new THREE.Box3().setFromObject(m);
+  const sz = new THREE.Vector3(); b.getSize(sz);
+  const sc = sz.y > 0 ? 5.2 / sz.y : 1;
+  m.scale.setScalar(sc);
+  m.position.set(-(b.min.x + b.max.x) / 2 * sc, -b.min.y * sc, -(b.min.z + b.max.z) / 2 * sc);
+  m.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+  house.add(m);
+}).catch(() => {});
 loadPacked('./assets/witch-doll-light.glb.gz.b64').then(gltf => {
   const model = gltf.scene;
   model.updateMatrixWorld(true);
