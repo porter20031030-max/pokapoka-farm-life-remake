@@ -213,6 +213,17 @@ loadPacked('./assets/house.glb.gz.b64').then(gltf => {
   m.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
   house.add(m);
 }).catch(() => {});
+loadPacked('./assets/farm-buildings.glb.gz.b64').then(gltf => {
+  const m = gltf.scene;
+  m.updateMatrixWorld(true);
+  const b = new THREE.Box3().setFromObject(m);
+  const sz = new THREE.Vector3(); b.getSize(sz);
+  const sc = sz.x > 0 ? 34 / sz.x : 1;
+  m.scale.setScalar(sc);
+  m.position.set(-(b.min.x + b.max.x) / 2 * sc, -b.min.y * sc, -2 - (b.min.z + b.max.z) / 2 * sc);
+  m.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+  island.add(m);
+}).catch(() => {});
 loadPacked('./assets/witch-doll-light.glb.gz.b64').then(gltf => {
   const model = gltf.scene;
   model.updateMatrixWorld(true);
